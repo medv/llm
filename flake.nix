@@ -29,46 +29,44 @@
 
       lib = {
         gpu = {
-          nvidia = (
-            {
-              config,
-              pkgs,
-              ...
-            }:
-            {
-              nixpkgs.config.allowUnfree = true;
+          nvidia = {
+            drivers = (
+              { config, pkgs, ... }:
+              {
+                nixpkgs.config.allowUnfree = true;
 
-              services.xserver.videoDrivers = [ "nvidia" ];
+                services.xserver.videoDrivers = [ "nvidia" ];
 
-              hardware = {
-                graphics.enable = true;
+                hardware = {
+                  graphics.enable = true;
 
-                nvidia = {
-                  package = config.boot.kernelPackages.nvidiaPackages.stable;
-                  open = true;
-                  modesetting.enable = false;
-                  nvidiaPersistenced = true;
-                  nvidiaSettings = false;
+                  nvidia = {
+                    package = config.boot.kernelPackages.nvidiaPackages.stable;
+                    open = true;
+                    modesetting.enable = false;
+                    nvidiaPersistenced = true;
+                    nvidiaSettings = false;
+                  };
+
+                  nvidia-container-toolkit = {
+                    enable = true;
+                    mount-nvidia-executables = true;
+                  };
                 };
 
-                nvidia-container-toolkit = {
+                virtualisation.docker = {
                   enable = true;
-                  mount-nvidia-executables = true;
+                  daemon.settings.features.cdi = true;
                 };
-              };
 
-              virtualisation.docker = {
-                enable = true;
-                daemon.settings.features.cdi = true;
-              };
+                environment.systemPackages = with pkgs; [
+                  nvidia-container-toolkit
+                  nvtopPackages.nvidia
+                ];
+              }
+            );
 
-              environment.systemPackages = with pkgs; [
-                btop
-                lazydocker
-                nvidia-container-toolkit
-                nvtopPackages.nvidia
-              ];
-
+            underclock = { watts }: { config, lib, ... }: {
               systemd = {
                 services = {
                   nvidia-persistenced = {
@@ -107,14 +105,14 @@
                       RemainAfterExit = true;
 
                       ExecStart = [
-                        "${config.hardware.nvidia.package.bin}/bin/nvidia-smi -pl 260"
+                        "${config.hardware.nvidia.package.bin}/bin/nvidia-smi -pl ${lib.toString watts}"
                       ];
                     };
                   };
                 };
               };
-            }
-          );
+            };
+          };
         };
       };
     };
