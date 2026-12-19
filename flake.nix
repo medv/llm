@@ -18,6 +18,14 @@
         };
       };
 
+      pkgs-darwin = import nixpkgs {
+        system = "aarch64-darwin";
+
+        config = {
+          allowUnfree = true;
+        };
+      };
+
     in
     {
       devShells.${system}.default = pkgs.mkShell {
@@ -35,11 +43,13 @@
           opencode = pkgs.writeShellScriptBin "opencode" ''
             exec ${inputs.llm-agents.packages.${system}.opencode2}/bin/opencode2 "$@"
           '';
+          aven = inputs.llm-agents.packages.${system}.aven;
         };
         aarch64-darwin = {
-          opencode = pkgs.writeShellScriptBin "opencode" ''
+          opencode = pkgs-darwin.writeShellScriptBin "opencode" ''
             exec ${inputs.llm-agents.packages.aarch64-darwin.opencode2}/bin/opencode2 "$@"
           '';
+          aven = inputs.llm-agents.packages.${system}.aven;
         };
       };
 
