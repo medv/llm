@@ -1,6 +1,8 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
@@ -27,6 +29,12 @@
         ];
       };
 
+      packages.${system} = {
+        opencode = pkgs.writeShellScriptBin "opencode" ''
+          exec ${inputs.llm-agents.packages.${system}.opencode2}/bin/opencode2 "$@"
+        '';
+      };
+
       lib = {
         hardware = {
           gpu = {
@@ -37,6 +45,8 @@
         server = {
           llama = import ./server/llama/server/default.nix { };
         };
+
+        opencode = import ./opencode/default.nix { };
       };
     };
 }
