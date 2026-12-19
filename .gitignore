@@ -1,0 +1,13 @@
+# nix
+.direnv
+/result
+
+# opentofu
+.terraform
+
+# lsp
+**/.null-ls*
+
+# os
+**/.DS_Store
+
