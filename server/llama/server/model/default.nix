@@ -50,6 +50,37 @@
     ];
   };
 
+  "muse-glimmer-1.5-30b" = {
+    file = "/cache/Muse-Glimmer-1.5-30B-Q8_0.gguf";
+
+    cmd = [
+      "-b"
+      "4096"
+      "-ub"
+      "2048"
+      "-ctk"
+      "q8_0"
+      "-ctv"
+      "q8_0"
+      "-ctkd"
+      "q8_0"
+      "-ctvd"
+      "q8_0"
+      "-fa"
+      "on"
+      "-np"
+      "1"
+      "--no-mmproj"
+      "--jinja"
+      "--spec-draft-model"
+      "/cache/dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf"
+      "--spec-type"
+      "draft-dflash"
+      "--spec-draft-n-max"
+      "15"
+    ];
+  };
+
   "qwen4-35b-a3b" = {
     cmd = [
       # performance

@@ -144,4 +144,35 @@
         };
       };
     } args;
+
+  muse-glimmer-1-5-30b =
+    {
+      modalities ? {
+        input = [ "text" ];
+        output = [ "text" ];
+      },
+      ...
+    }@args:
+    lib.recursiveUpdate {
+      inherit modalities;
+
+      options = {
+        chat_template_kwargs = {
+          reasoning_effort = "medium";
+        };
+      };
+
+      variants = {
+        low = {
+          chat_template_kwargs = {
+            reasoning_effort = "low";
+          };
+        };
+        medium = {
+          chat_template_kwargs = {
+            reasoning_effort = "medium";
+          };
+        };
+      };
+    } args;
 }
