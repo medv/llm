@@ -29,10 +29,18 @@
         ];
       };
 
-      packages.${system} = {
-        opencode = pkgs.writeShellScriptBin "opencode" ''
-          exec ${inputs.llm-agents.packages.${system}.opencode2}/bin/opencode2 "$@"
-        '';
+      # TODO: iterate system or use devenv
+      packages = {
+        ${system} = {
+          opencode = pkgs.writeShellScriptBin "opencode" ''
+            exec ${inputs.llm-agents.packages.${system}.opencode2}/bin/opencode2 "$@"
+          '';
+        };
+        aarch64-darwin = {
+          opencode = pkgs.writeShellScriptBin "opencode" ''
+            exec ${inputs.llm-agents.packages.aarch64-darwin.opencode2}/bin/opencode2 "$@"
+          '';
+        };
       };
 
       lib = {
@@ -46,7 +54,9 @@
           llama = import ./server/llama/server/default.nix { };
         };
 
-        opencode = import ./opencode/default.nix { };
+        opencode = import ./opencode/default.nix {
+          lib = nixpkgs.lib;
+        };
       };
     };
 }
