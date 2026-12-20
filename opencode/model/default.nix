@@ -97,41 +97,53 @@
       };
 
       variants = {
-        low = {
-          chat_template_kwargs = {
-            enable_thinking = true;
-            preserve_thinking = true;
-            reasoning_effort = "low";
-          };
-
-          options = {
-            temperature = 1.0;
-            top_p = 0.95;
-            top_k = 20;
-            min_p = 0.0;
-            presence_penalty = 0.0;
-          };
-        };
-        high = {
-          chat_template_kwargs = {
-            enable_thinking = true;
-            preserve_thinking = true;
-            reasoning_effort = "high";
-          };
-
-          options = {
-            temperature = 1.0;
-            top_p = 0.95;
-            top_k = 20;
-            min_p = 0.0;
-            presence_penalty = 0.0;
-          };
-        };
-        xhigh = {
+        fast-short = {
           chat_template_kwargs = {
             enable_thinking = true;
             preserve_thinking = true;
             reasoning_effort = "xhigh";
+          };
+
+          headers = {
+            x-litellm-tags = "perf:high,ctx:mid";
+          };
+
+          options = {
+            temperature = 1.0;
+            top_p = 0.95;
+            top_k = 20;
+            min_p = 0.0;
+            presence_penalty = 0.0;
+          };
+        };
+        slow-long = {
+          chat_template_kwargs = {
+            enable_thinking = true;
+            preserve_thinking = true;
+            reasoning_effort = "xhigh";
+          };
+
+          headers = {
+            x-litellm-tags = "perf:low,ctx:high";
+          };
+
+          options = {
+            temperature = 1.0;
+            top_p = 0.95;
+            top_k = 20;
+            min_p = 0.0;
+            presence_penalty = 0.0;
+          };
+        };
+        image = {
+          chat_template_kwargs = {
+            enable_thinking = true;
+            preserve_thinking = true;
+            reasoning_effort = "xhigh";
+          };
+
+          headers = {
+            x-litellm-tags = "cap:image";
           };
 
           options = {
