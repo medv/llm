@@ -1,3 +1,44 @@
+let
+  qwen4Apple = {
+    name = "qwen4-35b-a3b";
+
+    huggingface = {
+      owner = "unsloth";
+      name = "Qwen4-35B-A3B-GGUF";
+      rev = "3260a77d6f04ad2a5b227b1915b6a1d148140fad";
+    };
+
+    engram = {
+      file = "engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file";
+      hash = "sha256-2nQEZq3GykUQa3uxYSpvR748AHk2S+OCwpmqABKHuis=";
+    };
+
+    cmd = [
+      "-ngl"
+      "999"
+      "-fa"
+      "on"
+      "--jinja"
+      "-np"
+      "1"
+      "-ot"
+      "per_layer_token_embd=CPU"
+      "--spec-type"
+      "draft-mtp"
+      "--spec-draft-n-max"
+      "2"
+      "--no-mmproj"
+      "--temp"
+      "1.0"
+      "--top-p"
+      "0.95"
+      "--top-k"
+      "20"
+      "--min-p"
+      "0.0"
+    ];
+  };
+in
 {
   "qwen3.8-27b" = {
     cmd = [
@@ -148,5 +189,32 @@
       # multimodality
       "--no-mmproj"
     ];
+  };
+
+  "qwen4-35b-a3b-apple-iq4xs" = qwen4Apple // {
+    context = 131072;
+
+    huggingface = qwen4Apple.huggingface // {
+      file = "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf";
+      hash = "sha256-msHW0gdlavRXVx96zQaJbwrxpxxAzRTqHJnSwdK9GDI=";
+    };
+  };
+
+  "qwen4-35b-a3b-apple-iq3xxs" = qwen4Apple // {
+    context = 245760;
+
+    huggingface = qwen4Apple.huggingface // {
+      file = "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf";
+      hash = "sha256-uvg2xnndHrO0qRlIpw6ap8p85PUZUIP55GtgtsDNnzA=";
+    };
+  };
+
+  "qwen4-35b-a3b-apple-q4kxl" = qwen4Apple // {
+    context = 40960;
+
+    huggingface = qwen4Apple.huggingface // {
+      file = "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+      hash = "sha256-339pnbkvSVDsggyJkl60DZEupqTD8DiGELN//oqUIeY=";
+    };
   };
 }
