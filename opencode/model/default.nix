@@ -185,6 +185,16 @@
             reasoning_effort = "medium";
           };
         };
+        high = {
+          chat_template_kwargs = {
+            reasoning_effort = "high";
+          };
+        };
+        xhigh = {
+          chat_template_kwargs = {
+            reasoning_effort = "xhigh";
+          };
+        };
       };
     } args;
 }

@@ -58,16 +58,10 @@
                 "${context |> toString}"
 
               ])
-              ++ (
-                if model ? file then [
-                  "-m"
-                  model.file
-                ] else
-                  (with model.huggingface.repository; [
-                    "-hf"
-                    "${owner}/${name}:${tag}"
-                  ])
-              )
+              ++ (with model.huggingface.repository; [
+                "-hf"
+                "${owner}/${name}:${tag}"
+              ])
               ++ (with server; [
                 "--host"
                 "${host}"

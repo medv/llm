@@ -92,8 +92,6 @@ in
   };
 
   "muse-glimmer-1.5-30b" = {
-    file = "/cache/Muse-Glimmer-1.5-30B-Q8_0.gguf";
-
     cmd = [
       "-b"
       "4096"
@@ -113,8 +111,8 @@ in
       "1"
       "--no-mmproj"
       "--jinja"
-      "--spec-draft-model"
-      "/cache/dflash-Muse-Glimmer-1.5-30B-Q8_0.gguf"
+      "--spec-draft-hf"
+      "unsloth/Muse-Glimmer-1.5-30B-GGUF:Q8_0"
       "--spec-type"
       "draft-dflash"
       "--spec-draft-n-max"
