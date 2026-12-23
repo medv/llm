@@ -1,17 +1,24 @@
 let
-  # Base Qwen4-35B-A3B cmd (shared by the plain and q6kxl variants below).
-  qwen4Cmd = [
-    # performance
-    "-b"
-    "4096"
-    "-ub"
-    "2048"
-    "-ngl"
-    "99"
-    "-ncmoe"
-    "39"
-    "-lm"
-    "mlock"
+  # Base Qwen4-35B-A3B cmd (shared by the plain and q6kxl variants
+  # below). Parameterised because -ncmoe does not override: each
+  # occurrence appends CPU tensor overrides, so a second -ncmoe
+  # unions with the first instead of replacing it (verified against
+  # llama.cpp common/arg.cpp: llm_add_n_cpu_ffn_overrides push_backs).
+  # Each variant must therefore emit exactly one -ncmoe / -lm pair.
+  qwen4Cmd =
+    { ncmoe, loadMode }:
+    [
+      # performance
+      "-b"
+      "4096"
+      "-ub"
+      "2048"
+      "-ngl"
+      "99"
+      "-ncmoe"
+      "${toString ncmoe}"
+      "-lm"
+      loadMode
     "--cache-type-k"
     "q8_0"
     "--cache-type-v"
@@ -189,23 +196,21 @@ in
   };
 
   "qwen4-35b-a3b" = {
-    cmd = qwen4Cmd;
+    cmd = qwen4Cmd {
+      ncmoe = 39;
+      loadMode = "mlock";
+    };
   };
 
   # UD-Q6_K_XL tuned for a single 24 GiB GPU (swept on smdu-server-2,
   # 2026-12-23): -ncmoe 18 (most VRAM that fits: 22.8 GiB, 1378
   # prefill / 112.7 decode t/s on the counting probe; -ncmoe 15 OOMs
-  # on MTP KV) and mmap (mlock always fails there). Appended flags
-  # override the base cmd's (llama.cpp: last occurrence wins).
+  # on MTP KV) and mmap (mlock always fails there).
   "qwen4-35b-a3b-q6kxl" = {
-    cmd =
-      qwen4Cmd
-      ++ [
-        "-ncmoe"
-        "18"
-        "-lm"
-        "mmap"
-      ];
+    cmd = qwen4Cmd {
+      ncmoe = 18;
+      loadMode = "mmap";
+    };
   };
 
   "qwen4-35b-a3b-apple-iq4xs" = qwen4Apple // {
