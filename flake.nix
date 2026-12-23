@@ -49,7 +49,7 @@
           opencode = pkgs-darwin.writeShellScriptBin "opencode" ''
             exec ${inputs.llm-agents.packages.aarch64-darwin.opencode2}/bin/opencode2 "$@"
           '';
-          aven = inputs.llm-agents.packages.${system}.aven;
+          aven = inputs.llm-agents.packages.aarch64-darwin.aven;
         };
       };
 

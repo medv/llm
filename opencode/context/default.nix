@@ -3,6 +3,7 @@ rec {
     # Style
     - Do not leave comments in code, unless prefixed with `TODO:`, `BUG:`, or `FIX:` where absolutely necessary.
   '';
+
   tooling = ''
     # Tooling
     - Write scripts in typescript, and run them with bun: `nix-shell -p bun --command bun script.ts`; use `bun --eval='<ts>'` for throwaway scripts. Check syntax and logic with `tsc` before assuming a script works.
@@ -11,5 +12,10 @@ rec {
     - When a binary is missing, obtain it with `nix-shell -p <pkg>[] -- <command>` rather than assuming it is installed.
   '';
 
-  all = style + tooling;
+  nix = ''
+    # Nix
+    - Non-string nix path literals must start with `./` (the current file's directory); bare `..` / `../../` are invalid — write `./..` / `./../../`.
+  '';
+
+  all = style + tooling + nix;
 }
