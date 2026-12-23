@@ -1,4 +1,72 @@
 let
+  # Base Qwen4-35B-A3B cmd (shared by the plain and q6kxl variants below).
+  qwen4Cmd = [
+    # performance
+    "-b"
+    "4096"
+    "-ub"
+    "2048"
+    "-ngl"
+    "99"
+    "-ncmoe"
+    "39"
+    "-lm"
+    "mlock"
+    "--cache-type-k"
+    "q8_0"
+    "--cache-type-v"
+    "q8_0"
+    "-ctkd"
+    "q8_0"
+    "-ctvd"
+    "q8_0"
+    "-fa"
+    "on"
+    "--poll" # BUG: https://github.com/ggml-org/llama.cpp/discussions/22238#discussioncomment-17391613
+    "0"
+    "-np"
+    "1"
+
+    # speculative decoding
+    "--spec-type"
+    "draft-mtp"
+    "--spec-draft-n-max"
+    "6"
+    "--spec-draft-n-min"
+    "1"
+    "--spec-draft-n-ubatch"
+    "1024"
+    "--threads"
+    "8"
+    "--jinja"
+
+    # reasoning
+    "--reasoning"
+    "on"
+    "--reasoning-preserve"
+
+    # qwen reasoning
+    "--reasoning-format"
+    "deepseek"
+
+    # qwen
+    "--temp"
+    "1.0"
+    "--top-p"
+    "0.95"
+    "--top-k"
+    "20"
+    "--min-p"
+    "0.0"
+    "--presence-penalty"
+    "0.0"
+    "--repeat-penalty"
+    "1.0"
+
+    # multimodality
+    "--no-mmproj"
+  ];
+
   qwen4Apple = {
     name = "qwen4-35b-a3b";
 
@@ -121,72 +189,23 @@ in
   };
 
   "qwen4-35b-a3b" = {
-    cmd = [
-      # performance
-      "-b"
-      "4096"
-      "-ub"
-      "2048"
-      "-ngl"
-      "99"
-      "-ncmoe"
-      "39"
-      "-lm"
-      "mlock"
-      "--cache-type-k"
-      "q8_0"
-      "--cache-type-v"
-      "q8_0"
-      "-ctkd"
-      "q8_0"
-      "-ctvd"
-      "q8_0"
-      "-fa"
-      "on"
-      "--poll" # BUG: https://github.com/ggml-org/llama.cpp/discussions/22238#discussioncomment-17391613
-      "0"
-      "-np"
-      "1"
+    cmd = qwen4Cmd;
+  };
 
-      # speculative decoding
-      "--spec-type"
-      "draft-mtp"
-      "--spec-draft-n-max"
-      "6"
-      "--spec-draft-n-min"
-      "1"
-      "--spec-draft-n-ubatch"
-      "1024"
-      "--threads"
-      "8"
-      "--jinja"
-
-      # reasoning
-      "--reasoning"
-      "on"
-      "--reasoning-preserve"
-
-      # qwen reasoning
-      "--reasoning-format"
-      "deepseek"
-
-      # qwen
-      "--temp"
-      "1.0"
-      "--top-p"
-      "0.95"
-      "--top-k"
-      "20"
-      "--min-p"
-      "0.0"
-      "--presence-penalty"
-      "0.0"
-      "--repeat-penalty"
-      "1.0"
-
-      # multimodality
-      "--no-mmproj"
-    ];
+  # UD-Q6_K_XL tuned for a single 24 GiB GPU (swept on smdu-server-2,
+  # 2026-12-23): -ncmoe 18 (most VRAM that fits: 22.8 GiB, 1378
+  # prefill / 112.7 decode t/s on the counting probe; -ncmoe 15 OOMs
+  # on MTP KV) and mmap (mlock always fails there). Appended flags
+  # override the base cmd's (llama.cpp: last occurrence wins).
+  "qwen4-35b-a3b-q6kxl" = {
+    cmd =
+      qwen4Cmd
+      ++ [
+        "-ncmoe"
+        "18"
+        "-lm"
+        "mmap"
+      ];
   };
 
   "qwen4-35b-a3b-apple-iq4xs" = qwen4Apple // {
