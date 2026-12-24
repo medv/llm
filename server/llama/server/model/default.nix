@@ -6,7 +6,7 @@ let
   # llama.cpp common/arg.cpp: llm_add_n_cpu_ffn_overrides push_backs).
   # Each variant must therefore emit exactly one -ncmoe / -lm pair.
   qwen4Cmd =
-    { ncmoe, loadMode }:
+    { ncmoe, loadMode, specDraftNMax }:
     [
       # performance
       "-b"
@@ -38,7 +38,7 @@ let
     "--spec-type"
     "draft-mtp"
     "--spec-draft-n-max"
-    "6"
+    "${toString specDraftNMax}"
     "--spec-draft-n-min"
     "1"
     "--spec-draft-n-ubatch"
@@ -199,17 +199,20 @@ in
     cmd = qwen4Cmd {
       ncmoe = 39;
       loadMode = "mlock";
+      specDraftNMax = 6;
     };
   };
 
   # UD-Q6_K_XL tuned for a single 24 GiB GPU (swept on smdu-server-2,
-  # 2026-12-23): -ncmoe 18 (most VRAM that fits: 22.8 GiB, 1378
-  # prefill / 112.7 decode t/s on the counting probe; -ncmoe 15 OOMs
-  # on MTP KV) and mmap (mlock always fails there).
+  # 2026-12-23, realistic agentic prompts): -ncmoe 16 (VRAM floor at
+  # 262k ctx: 23.9 GiB; -ncmoe 15 OOMs on MTP draft KV) and MTP
+  # n-max 2 (acceptance 0.46-0.67 on real text; n-max 6 drops to
+  # 0.25). ~64 decode / ~1280 prefill t/s on the sweep-2 rig.
   "qwen4-35b-a3b-q6kxl" = {
     cmd = qwen4Cmd {
-      ncmoe = 18;
+      ncmoe = 16;
       loadMode = "mmap";
+      specDraftNMax = 2;
     };
   };
 
