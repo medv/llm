@@ -1,5 +1,5 @@
 {
-  enable ? true,
+  enable,
   server,
   model,
   template ? { },
@@ -26,7 +26,7 @@
             with server;
             let
               image_name = "${server.image or "ghcr.io/ggml-org/llama.cpp"}";
-              image_tag = "${server.tag or "server-cuda13-b13642"}";
+              image_tag = "${server.tag or "server-cuda13-b13043"}";
             in
             {
               image = "${image_name}:${image_tag}";

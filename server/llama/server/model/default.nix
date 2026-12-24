@@ -1,10 +1,4 @@
 let
-  # Base Qwen4-35B-A3B cmd (shared by the plain and q6kxl variants
-  # below). Parameterised because -ncmoe does not override: each
-  # occurrence appends CPU tensor overrides, so a second -ncmoe
-  # unions with the first instead of replacing it (verified against
-  # llama.cpp common/arg.cpp: llm_add_n_cpu_ffn_overrides push_backs).
-  # Each variant must therefore emit exactly one -ncmoe / -lm pair.
   qwen4Cmd =
     {
       ncmoe,
