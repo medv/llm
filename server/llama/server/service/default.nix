@@ -22,23 +22,30 @@
 
       containers = {
         "llama-${model.name |> lib.strings.sanitizeDerivationName}" =
-          (with server; {
-            image = "${image}:${tag}";
+          (
+            with server;
+            let
+              image_name = "${server.image or "ghcr.io/ggml-org/llama.cpp"}";
+              image_tag = "${server.tag or "server-cuda13-b13642"}";
+            in
+            {
+              image = "${image_name}:${image_tag}";
 
-            autoStart = enable;
+              autoStart = enable;
 
-            ports = [
-              "${port}:${port}"
-            ];
+              ports = [
+                "${port}:${port}"
+              ];
 
-            environment = {
-              LLAMA_CACHE = "/cache";
-            };
+              environment = {
+                LLAMA_CACHE = "/cache";
+              };
 
-            devices = [
-              "nvidia.com/gpu=all"
-            ];
-          })
+              devices = [
+                "nvidia.com/gpu=all"
+              ];
+            }
+          )
           // (with template; {
             volumes = [
               "/var/cache/llama-cpp:/cache"
